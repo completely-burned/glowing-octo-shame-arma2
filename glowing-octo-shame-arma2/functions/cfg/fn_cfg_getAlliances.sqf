@@ -170,7 +170,10 @@ _pve_idx = -1;
 if (_pve) then {
 	// Если союзные стороны не обнаружены значит игроки еще не подключились или выбран режим наблюдателя.
 	if ({_x > 0} count _players_cfi <= 0) then {
-	}else{
+		diag_log format ["Log: [fn_cfg_getAlliances] _players_cfi %1, set random", _players_cfi];
+		_players_cfi = [random 10,random 10,random 10];
+	};
+
 		// Сколько игроков в каждом альянсе.
 		_alliances_cfi = [];
 		for "_i" from 0 to (count _problems -1) do {
@@ -299,7 +302,6 @@ if (_pve) then {
 				_pve_idx = 1;
 			};
 		};
-	};
 };
 
 /*

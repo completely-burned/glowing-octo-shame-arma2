@@ -2,32 +2,41 @@
  * TODO: Рефакторинг.
  */
 private ["_i","_ii","_E","_players","_side","_arr","_n","_arr0","_problems",
-	"_pvp"];
-_pvp = false;
+	"_pvp","_pve","_friendlysides"];
+
+if (missionNamespace getVariable "gosa_gamemode" > 0) then {
+	_pvp = false;
+	_pve = true;
+}else{
+	_pvp = true;
+	_pve = false;
+};
 
 waitUntil {!isNil "gosa_Groups_common"};
 waitUntil {!isNil "gosa_Groups_alliances"};
-_arr = [gosa_Groups_common, gosa_Groups_alliances, missionNamespace getVariable "gosa_side_alliances"] call gosa_fnc_init_side_balance;
+_arr = [gosa_Groups_common, gosa_Groups_alliances, missionNamespace getVariable "gosa_side_alliances", _pve] call gosa_fnc_cfg_getAlliances;
 
-if !(_pvp) then {
-	gosa_sides_friendly_num = _arr select 3 select 1 select 1;
+if (_pve) then {
+	gosa_sides_friendly_num = _arr select 3 select 1 select (_arr select 4);
+	_friendlysides = _arr select 3 select 0 select (_arr select 4);
+	gosa_friendlyside = _friendlysides;
 	publicVariable "gosa_sides_friendly_num";
-
-	m_sideEnemy = _arr select 3 select 0 select 0;
-	gosa_friendlyside = _arr select 3 select 0 select 1;
-	publicVariable "m_sideEnemy";
 	publicVariable "gosa_friendlyside";
 };
 
 if !(isMultiplayer) then {
 	// TODO: В SP если отряды доступны только для одной стороны, то эта сторона должна быть противником наоборот.
-	if (count (_arr select 5 select 0) > 0) then {
-		gosa_playerside = _arr select 5 call gosa_fnc_selectRandomWeighted;
+	if (count _friendlysides > 0) then {
+		_arr0 = [];
+		for "_i" from 0 to (count _friendlysides -1) do {
+			_arr0 set [_i, _arr select 1 select (_friendlysides select _i call gosa_fnc_getSideNum)];
+		};
+		gosa_playerside = [_friendlysides, _arr0] call gosa_fnc_selectRandomWeighted;
 	}else{
 		// TODO: Нуждается в проверке.
 		gosa_playerside = civilian;
 	};
-	diag_log format ["Log: [config_server] _playerside %1, _arr0 %2", gosa_playerside, _arr select 5];
+	diag_log format ["Log: [config_server] _playerside %1", gosa_playerside];
 };
 
 [] call compile preprocessFileLineNumbers "dir\server\cfg_mhq.sqf";
