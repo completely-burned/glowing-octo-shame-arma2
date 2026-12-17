@@ -23,7 +23,7 @@
 #include "..\include\ranks.sqf"
 
 private ["_west","_east","_guer","_groups_map","_n","_d","_pvp","_landing",
-	"_rarity_InfSquad", "_rarity_InfSquad_Weapon", "_rarity_InfTeam",
+	"_rarity_InfSquad", "_rarity_InfSquad_Weapon", "_rarity_InfTeam","_pve",
 	"_rarity_InfTeam_AT", "_rarity_InfTeam_AA", "_rarity_InfTeam_MG",
 	"_rarity_InfSentry", "_rarity_ReconTeam", "_rarity_ReconPatrol",
 	"_rarity_ReconSentry", "_rarity_SniperTeam", "_rarity_MotInf_Team",
@@ -92,6 +92,7 @@ _rarity_MotInf_MGTeam = _rarity_MotInf_MG;
 
 
 _pvp = gosa_pvp;
+_pve = !_pvp;
 _landing = missionNamespace getVariable "gosa_landing";
 _vivt = false;
 if (missionNamespace getVariable "gosa_Vehicle_in_Vehicle" == 1) then {
@@ -1252,9 +1253,8 @@ while {_b} do {
 				[_east, _copyRef] call gosa_fnc_filtering_squads_byAvail_v2 call gosa_fnc_arrSorting_confGroups,
 				[_west, _copyRef] call gosa_fnc_filtering_squads_byAvail_v2 call gosa_fnc_arrSorting_confGroups,
 				[_guer, _copyRef] call gosa_fnc_filtering_squads_byAvail_v2 call gosa_fnc_arrSorting_confGroups],
-				_alliances_enabled
-			] call gosa_fnc_init_side_balance;
-			if ((count(_arr select 3 select 0 select 0) + count(_arr select 3 select 0 select 1) >= 2) or _n > 999 or _n0 > 999) then {
+				_alliances_enabled, missionNamespace getVariable "gosa_side_alliances", _pve] call gosa_fnc_cfg_getAlliances;
+			if (count(_arr select 3 select 0 >= 2) or _n > 999 or _n0 > 999) then {
 				_b = false;
 			};
 		};
